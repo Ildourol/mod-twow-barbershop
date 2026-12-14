@@ -13,10 +13,10 @@
 class GameObject;
 class Player;
 
-class BarbershopMgr
+class ModBarbershopMgr
 {
 public:
-    static BarbershopMgr& Instance();
+    static ModBarbershopMgr& Instance();
 
     void Open(Player* player, GameObject* chair);
     bool HandleAddonMessage(Player* player, std::string const& msg);
@@ -27,7 +27,7 @@ public:
     bool HasActiveSession(Player const* player) const;
 
 private:
-    BarbershopMgr() = default;
+    ModBarbershopMgr() = default;
 
     Barbershop::Session* GetSession(Player const* player);
     void Close(Player* player, Barbershop::Session const& session, bool notify);
@@ -49,6 +49,6 @@ private:
     std::atomic<uint32> m_count{0};
 };
 
-#define sBarbershopMgr BarbershopMgr::Instance()
+#define sBarbershopMgr ModBarbershopMgr::Instance()
 
 #endif // MOD_TWOW_BARBERSHOP_MGR_H

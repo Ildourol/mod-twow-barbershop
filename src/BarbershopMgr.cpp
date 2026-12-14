@@ -17,9 +17,9 @@
 #include <cstring>
 #include <sstream>
 
-BarbershopMgr& BarbershopMgr::Instance()
+ModBarbershopMgr& ModBarbershopMgr::Instance()
 {
-    static BarbershopMgr instance;
+    static ModBarbershopMgr instance;
     return instance;
 }
 
@@ -48,7 +48,7 @@ namespace
     }
 }
 
-bool BarbershopMgr::HasActiveSession(Player const* player) const
+bool ModBarbershopMgr::HasActiveSession(Player const* player) const
 {
     if (!player || !m_count.load())
         return false;
@@ -57,7 +57,7 @@ bool BarbershopMgr::HasActiveSession(Player const* player) const
     return m_sessions.find(player->GetGUIDLow()) != m_sessions.end();
 }
 
-Barbershop::Session* BarbershopMgr::GetSession(Player const* player)
+Barbershop::Session* ModBarbershopMgr::GetSession(Player const* player)
 {
     if (!player)
         return nullptr;
@@ -65,7 +65,7 @@ Barbershop::Session* BarbershopMgr::GetSession(Player const* player)
     return itr == m_sessions.end() ? nullptr : &itr->second;
 }
 
-void BarbershopMgr::SendValuesToSelf(Player* player, std::vector<std::pair<uint16, uint32>> const& fields) const
+void ModBarbershopMgr::SendValuesToSelf(Player* player, std::vector<std::pair<uint16, uint32>> const& fields) const
 {
     if (!player || !player->GetSession() || fields.empty())
         return;
@@ -83,7 +83,7 @@ void BarbershopMgr::SendValuesToSelf(Player* player, std::vector<std::pair<uint1
         mask.SetBit(field.first);
 
     UpdateData data;
-    ByteBuffer& buf = data.AddUpdateBlockAndGetBuffer();
+    ByteBuffer& buf = data.AddUpdateBlockAndGetBuffer(false);
     buf << uint8(UPDATETYPE_VALUES);
     buf << player->GetPackGUID();
     buf << uint8(mask.GetBlockCount());
@@ -91,12 +91,10 @@ void BarbershopMgr::SendValuesToSelf(Player* player, std::vector<std::pair<uint1
     for (auto const& field : sortedFields)
         buf << field.second;
 
-    WorldPacket packet;
-    data.BuildPacket(&packet);
-    player->GetSession()->SendPacket(&packet);
+    data.Send(player->GetSession());
 }
 
-Barbershop::Look BarbershopMgr::ReadLook(Player const* player)
+Barbershop::Look ModBarbershopMgr::ReadLook(Player const* player)
 {
     Barbershop::Look look;
     for (uint32 i = 0; i < Barbershop::CUSTOMIZATION_COUNT; ++i)
@@ -105,7 +103,7 @@ Barbershop::Look BarbershopMgr::ReadLook(Player const* player)
     return look;
 }
 
-void BarbershopMgr::ApplyLook(Player* player, Barbershop::Look const& look)
+void ModBarbershopMgr::ApplyLook(Player* player, Barbershop::Look const& look)
 {
     if (!player)
         return;
@@ -137,7 +135,7 @@ void BarbershopMgr::ApplyLook(Player* player, Barbershop::Look const& look)
     player->SetDisplayId(display);
 }
 
-void BarbershopMgr::ShowLook(Player* player, Barbershop::Look const& shown, Barbershop::Look const& look)
+void ModBarbershopMgr::ShowLook(Player* player, Barbershop::Look const& shown, Barbershop::Look const& look)
 {
     if (!player)
         return;
@@ -162,7 +160,7 @@ void BarbershopMgr::ShowLook(Player* player, Barbershop::Look const& shown, Barb
     }
 }
 
-uint8 BarbershopMgr::GetLimit(Player const* player, uint32 customization) const
+uint8 ModBarbershopMgr::GetLimit(Player const* player, uint32 customization) const
 {
     if (!player || customization >= Barbershop::CUSTOMIZATION_COUNT)
         return 0;
@@ -175,7 +173,7 @@ uint8 BarbershopMgr::GetLimit(Player const* player, uint32 customization) const
     return Barbershop::RaceLimits[customization][race][gender];
 }
 
-bool BarbershopMgr::IsAllowed(Player const* player, Barbershop::Look const& original, uint32 customization, uint8 value) const
+bool ModBarbershopMgr::IsAllowed(Player const* player, Barbershop::Look const& original, uint32 customization, uint8 value) const
 {
     if (!player || customization >= Barbershop::CUSTOMIZATION_COUNT)
         return false;
@@ -187,7 +185,7 @@ bool BarbershopMgr::IsAllowed(Player const* player, Barbershop::Look const& orig
     return value < GetLimit(player, customization);
 }
 
-uint32 BarbershopMgr::GetCost(Player const* player, Barbershop::Look const& from, Barbershop::Look const& to) const
+uint32 ModBarbershopMgr::GetCost(Player const* player, Barbershop::Look const& from, Barbershop::Look const& to) const
 {
     if (!player)
         return 0;
@@ -207,13 +205,13 @@ uint32 BarbershopMgr::GetCost(Player const* player, Barbershop::Look const& from
     return static_cast<uint32>(std::min<uint64>(base * percent / 100, MAX_MONEY_AMOUNT));
 }
 
-void BarbershopMgr::Send(Player* player, std::string const& message) const
+void ModBarbershopMgr::Send(Player* player, std::string const& message) const
 {
     if (player)
         player->SendAddonMessage(Barbershop::Prefix, message);
 }
 
-void BarbershopMgr::SendPreview(Player* player, Barbershop::Session const& session) const
+void ModBarbershopMgr::SendPreview(Player* player, Barbershop::Session const& session) const
 {
     std::string message = "S2C_UPDATE_PREVIEW;" + std::to_string(GetCost(player, session.original, session.preview));
     for (uint32 i = 0; i < Barbershop::CUSTOMIZATION_COUNT; ++i)
@@ -221,7 +219,7 @@ void BarbershopMgr::SendPreview(Player* player, Barbershop::Session const& sessi
     Send(player, message);
 }
 
-void BarbershopMgr::Open(Player* player, GameObject* chair)
+void ModBarbershopMgr::Open(Player* player, GameObject* chair)
 {
     if (!sBarbershopConfig.IsEnabled())
         return;
@@ -259,7 +257,7 @@ void BarbershopMgr::Open(Player* player, GameObject* chair)
     Send(player, openMsg);
 }
 
-void BarbershopMgr::Close(Player* player, Barbershop::Session const& session, bool notify)
+void ModBarbershopMgr::Close(Player* player, Barbershop::Session const& session, bool notify)
 {
     if (notify && session.preview != session.original)
         ShowLook(player, session.preview, session.original);
@@ -271,7 +269,7 @@ void BarbershopMgr::Close(Player* player, Barbershop::Session const& session, bo
         Send(player, "S2C_CLOSE_BARBER");
 }
 
-bool BarbershopMgr::HandleAddonMessage(Player* player, std::string const& msg)
+bool ModBarbershopMgr::HandleAddonMessage(Player* player, std::string const& msg)
 {
     if (!player)
         return false;
@@ -364,7 +362,7 @@ bool BarbershopMgr::HandleAddonMessage(Player* player, std::string const& msg)
     return false;
 }
 
-void BarbershopMgr::Update(Player* player)
+void ModBarbershopMgr::Update(Player* player)
 {
     if (!m_count.load() || !player)
         return;
@@ -386,7 +384,7 @@ void BarbershopMgr::Update(Player* player)
         Close(player, *session, true);
 }
 
-void BarbershopMgr::OnLogout(Player* player)
+void ModBarbershopMgr::OnLogout(Player* player)
 {
     if (!m_count.load() || !player)
         return;
