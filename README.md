@@ -84,3 +84,9 @@ Configuration options live in `mod-twow-barbershop.conf` under the `[Barbershop]
 3. The native Barbershop window will open automatically.
 4. Use the arrow selectors to preview hair styles, hair colors, and facial features.
 5. Click **Accept** to finalize and purchase your new look, or click **Cancel** or stand up to revert to your original appearance.
+
+## Database Setup (VMaNGOS)
+
+`Database.AutoUpdate.Enabled = 1` in `mangosd.conf` does **not** auto-import this module's SQL files. Manually import:
+- `data/sql/character/*.sql` into your `characters` database
+- `data/sql/world/*.sql` into your `mangos` (world) database
