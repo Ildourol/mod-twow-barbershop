@@ -15,7 +15,9 @@ Barbershop.Enable = 1
 # Barbershop.ChairEntries
 #     Whitespace or comma-separated list of GameObject template entries
 #     that serve as interactive Barbershop Chairs.
-#     Entry 105180 is the canonical Turtle WoW Barbershop Chair.
+#     Entry 105180 is the canonical Turtle WoW Barbershop Chair. One template
+#     covers every chair location (Stormwind, Orgrimmar, Undercity, and any
+#     added later); entry 2010650 is only the BarberShop_Mirror_01 prop.
 #     Default: "105180"
 #
 Barbershop.ChairEntries = "105180"

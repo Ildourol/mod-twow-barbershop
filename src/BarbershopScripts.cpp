@@ -1,6 +1,10 @@
 #include "BarbershopCommon.h"
 #include "BarbershopConfig.h"
+#include "ModBarbershopMgr.h"
+
+#ifdef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
 #include "BarbershopMgr.h"
+#endif
 
 #include "Chat.h"
 #include "GameObject.h"
@@ -26,6 +30,14 @@ public:
         if (!sBarbershopConfig.IsEnabled() || !sBarbershopConfig.IsChairEntry(chair->GetEntry()))
             return false;
 
+#ifdef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
+        // The core's BarbershopMgr opens every spawn of its chair entry from
+        // GameObject::Use. Returning false lets the core seat the player and
+        // manage the session itself instead of opening a second session here.
+        if (BarbershopMgr::IsBarberChair(chair->GetEntry()))
+            return false;
+#endif
+
         if (!player->IsAlive() || player->IsInCombat())
             return true;
 
@@ -41,7 +53,11 @@ public:
         player->SetStandState(UNIT_STAND_STATE_SIT_LOW_CHAIR + chairHeight);
 
         // Open the barbershop session
+#ifdef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
         sBarbershopMgr.Open(player, chair);
+#else
+        sModBarbershopMgr.Open(player, chair);
+#endif
         return true;
     }
 };
@@ -91,7 +107,7 @@ public:
 
                     if (prefix == Barbershop::Prefix)
                     {
-                        sBarbershopMgr.HandleAddonMessage(session->GetPlayer(), payload);
+                        sModBarbershopMgr.HandleAddonMessage(session->GetPlayer(), payload);
                         return false; // Intercept and consume packet, bypassing core guild drop for guildless players
                     }
                 }
@@ -120,12 +136,12 @@ public:
 
     void OnLogout(Player* player) override
     {
-        sBarbershopMgr.OnLogout(player);
+        sModBarbershopMgr.OnLogout(player);
     }
 
     void OnUpdate(Player* player, uint32 /*diff*/) override
     {
-        sBarbershopMgr.Update(player);
+        sModBarbershopMgr.Update(player);
     }
 
     bool OnAddonMessage(Player* from, std::string const& msg) override
@@ -139,7 +155,7 @@ public:
 
         if (prefix == Barbershop::Prefix)
         {
-            return sBarbershopMgr.HandleAddonMessage(from, payload);
+            return sModBarbershopMgr.HandleAddonMessage(from, payload);
         }
 
         return false;
@@ -149,6 +165,11 @@ public:
 void AddBarbershopScripts()
 {
     new BarberChairScript();
+#ifndef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
+    // When the core owns the barbershop protocol, it already answers
+    // TW_BARBERSHOP and runs the session lifecycle; do not register a second
+    // addon/player hook or the two managers would race on the same messages.
     new BarberPlayerScript();
     new BarbershopServerScript();
+#endif
 }

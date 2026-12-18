@@ -49,6 +49,6 @@ private:
     std::atomic<uint32> m_count{0};
 };
 
-#define sBarbershopMgr ModBarbershopMgr::Instance()
+#define sModBarbershopMgr ModBarbershopMgr::Instance()
 
 #endif // MOD_TWOW_BARBERSHOP_MGR_H

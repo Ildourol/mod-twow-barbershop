@@ -1,4 +1,4 @@
-#include "BarbershopMgr.h"
+#include "ModBarbershopMgr.h"
 #include "BarbershopConfig.h"
 
 #include "Database/DatabaseEnv.h"

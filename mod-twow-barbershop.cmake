@@ -14,6 +14,23 @@ if(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "DISCOVERY")
   # Example for legacy-style extra script sources:
   # TW_ADD_SCRIPTS("${CMAKE_CURRENT_LIST_DIR}/src/legacy")
   # TW_ADD_SCRIPT_LOADER(mod_twow_barbershop "legacy_loader.h")
+elseif(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "POST_TARGETS")
+  # When the core already provides BarbershopMgr, the module delegates the
+  # TW_BARBERSHOP protocol and the native chair (105180) to it instead of
+  # installing duplicate addon hooks.
+  if(TORTOISE_CURRENT_MODULE_LINKAGE STREQUAL "dynamic")
+    GetModuleProjectName("${TORTOISE_CURRENT_MODULE}" MOD_TWOW_BARBERSHOP_TARGET)
+  else()
+    set(MOD_TWOW_BARBERSHOP_TARGET modules)
+  endif()
+
+  if(TARGET "${MOD_TWOW_BARBERSHOP_TARGET}" AND
+     EXISTS "${CMAKE_SOURCE_DIR}/src/game/BarbershopMgr.h" AND
+     EXISTS "${CMAKE_SOURCE_DIR}/src/game/BarbershopMgr.cpp")
+    target_compile_definitions("${MOD_TWOW_BARBERSHOP_TARGET}" PRIVATE
+      MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER=1)
+    message(STATUS "[mod-twow-barbershop] Core BarbershopMgr found; duplicate TW_BARBERSHOP hooks disabled.")
+  endif()
 endif()
 
 # NOTE: Compilation is handled exclusively by the operator/user.

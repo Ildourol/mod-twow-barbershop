@@ -79,11 +79,13 @@ Configuration options live in `mod-twow-barbershop.conf` under the `[Barbershop]
 
 ## In-Game Usage
 
-1. Locate any Barbershop Chair (GameObject entry `105180`), found in salons in major cities such as Stormwind and Orgrimmar.
+1. Locate any Barbershop Chair (GameObject entry `105180`), found in salons in major cities such as Stormwind, Orgrimmar, and Undercity (entry `2010650` is the matching mirror prop, not a chair).
 2. Right-click the chair to sit down.
 3. The native Barbershop window will open automatically.
 4. Use the arrow selectors to preview hair styles, hair colors, and facial features.
 5. Click **Accept** to finalize and purchase your new look, or click **Cancel** or stand up to revert to your original appearance.
+
+On cores with the built-in `BarbershopMgr`, the module defers the `TW_BARBERSHOP` protocol and entry-`105180` chairs to the core so only one handler answers; it only adds chair-script support for extra entries configured in `Barbershop.ChairEntries`.
 
 ## Database Setup (VMaNGOS)
 
