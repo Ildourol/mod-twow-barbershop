@@ -44,7 +44,13 @@ public:
         // Seat the player in the closest chair slot
         float slotX = 0.0f;
         float slotY = 0.0f;
-        chair->GetClosestChairSlotPosition(player->GetPositionX(), player->GetPositionY(), slotX, slotY);
+        int32 const slot = chair->GetClosestChairSlotPosition(player, slotX, slotY);
+        if (slot < 0)
+        {
+            ChatHandler(player).SendSysMessage("This seat is taken.");
+            return true;
+        }
+        chair->SetChairSlotUser(slot, player->GetObjectGuid());
         player->NearTeleportTo(slotX, slotY, chair->GetPositionZ(), chair->GetOrientation(),
             TELE_TO_NOT_LEAVE_COMBAT | TELE_TO_NOT_UNSUMMON_PET);
 
