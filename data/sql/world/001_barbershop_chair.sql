@@ -9,6 +9,6 @@
 --    in memory by the module's AllGameObjectScript, so no gameobject_template
 --    UPDATE is required to bind them.
 --  * Legacy installations that already have script_name = 'go_barber_chair'
---    remain compatible because the module still registers that script and
---    defers entry 105180 to the core.
+--    remain compatible: the module registers that script only when the
+--    database assigns the name, and defers entry 105180 to the core.
 -- ============================================================================

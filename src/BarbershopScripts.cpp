@@ -192,11 +192,18 @@ public:
 
 void AddBarbershopScripts()
 {
-    // Legacy/manual script_name bindings ("go_barber_chair") are still
-    // supported, while AllGameObjectScript intercepts every configured chair
-    // entry without requiring a gameobject_template DB edit.
-    new BarberChairScript();
+    // AllGameObjectScript intercepts every configured chair entry in memory
+    // without requiring a gameobject_template script_name binding.
     new BarberAllGameObjectScript();
+
+    // Legacy/manual script_name bindings ("go_barber_chair") are only
+    // registered when the database actually assigns that name. On the stock
+    // world database entry 105180 has an empty script_name (the core's
+    // BarbershopMgr owns it); registering unconditionally makes
+    // ScriptRegistry::AddAfterDatabaseLoadScripts log
+    // "Script named go_barber_chair is not assigned in the database.".
+    if (sScriptMgr.GetScriptId("go_barber_chair") != 0)
+        new BarberChairScript();
 #ifndef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
     // When the core owns the barbershop protocol, it already answers
     // TW_BARBERSHOP and runs the session lifecycle; do not register a second
