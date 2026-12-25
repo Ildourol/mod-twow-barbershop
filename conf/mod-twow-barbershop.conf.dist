@@ -1,11 +1,18 @@
 [Barbershop]
 # ============================================================================
 #  Turtle WoW Barbershop Module Configuration
+#
+#  This core already ships BarbershopMgr, which owns the native entry-105180
+#  chair, the TW_BARBERSHOP protocol and the Barbershop.Cost.* settings in
+#  mangosd.conf. The module defers those to the core and only adds support for
+#  validated extra entries listed in Barbershop.ChairEntries.
 # ============================================================================
 
 #
 # Barbershop.Enable
-#     Enable or disable the barbershop system.
+#     Enable or disable this module's extra chair-entry support. On cores with
+#     the native BarbershopMgr, entry 105180 remains available through the core
+#     even when this is 0.
 #     Default: 1 (Enabled)
 #              0 (Disabled)
 #
@@ -14,7 +21,9 @@ Barbershop.Enable = 1
 #
 # Barbershop.ChairEntries
 #     Whitespace or comma-separated list of GameObject template entries
-#     that serve as interactive Barbershop Chairs.
+#     that serve as interactive Barbershop Chairs. Entries are validated at
+#     startup against gameobject_template and must be GAMEOBJECT_TYPE_CHAIR (7);
+#     unknown or non-chair entries are ignored with a log warning.
 #     Entry 105180 is the canonical Turtle WoW Barbershop Chair. One template
 #     covers every chair location (Stormwind, Orgrimmar, Undercity, and any
 #     added later); entry 2010650 is only the BarberShop_Mirror_01 prop.
@@ -23,40 +32,22 @@ Barbershop.Enable = 1
 Barbershop.ChairEntries = "105180"
 
 #
-# Barbershop.Cost.Base
-#     Base cost multiplier in copper for calculating customization prices.
-#     Cost formula: (PlayerLevel ^ 2) * Barbershop.Cost.Base * (Percentage / 100)
-#     Default: 5
+# Barbershop.Module.Cost.* (legacy/standalone fallback only)
+#     Used only when the module is built on a core without BarbershopMgr.
+#     On cores with BarbershopMgr, configure Barbershop.Cost.* in mangosd.conf;
+#     the module uses those core keys and never duplicates them in this file.
+#     Cost formula: (PlayerLevel ^ 2) * Base * (Percentage / 100)
+#     Defaults: Base=5, Style=100, Color=50, FacialHair=75
 #
-Barbershop.Cost.Base = 5
-
-#
-# Barbershop.Cost.Style
-#     Percentage multiplier applied to base cost when changing hair style.
-#     Default: 100
-#
-Barbershop.Cost.Style = 100
-
-#
-# Barbershop.Cost.Color
-#     Percentage multiplier applied to base cost when changing hair color
-#     without changing hair style.
-#     Default: 50
-#
-Barbershop.Cost.Color = 50
-
-#
-# Barbershop.Cost.FacialHair
-#     Percentage multiplier applied to base cost when changing facial hair
-#     or facial features / markings / tusks / earrings.
-#     Default: 75
-#
-Barbershop.Cost.FacialHair = 75
+Barbershop.Module.Cost.Base = 5
+Barbershop.Module.Cost.Style = 100
+Barbershop.Module.Cost.Color = 50
+Barbershop.Module.Cost.FacialHair = 75
 
 #
 # Barbershop.MaxChairDistance
 #     Maximum distance in yards a player may drift from their chair before
-#     their editing session automatically closes.
+#     a module-managed editing session closes (standalone builds only).
 #     Default: 5.0
 #
 Barbershop.MaxChairDistance = 5.0

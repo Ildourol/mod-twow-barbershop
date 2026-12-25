@@ -27,8 +27,19 @@ elseif(TORTOISE_MODULE_CMAKE_PHASE STREQUAL "POST_TARGETS")
   if(TARGET "${MOD_TWOW_BARBERSHOP_TARGET}" AND
      EXISTS "${CMAKE_SOURCE_DIR}/src/game/BarbershopMgr.h" AND
      EXISTS "${CMAKE_SOURCE_DIR}/src/game/BarbershopMgr.cpp")
-    target_compile_definitions("${MOD_TWOW_BARBERSHOP_TARGET}" PRIVATE
-      MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER=1)
+    if(TORTOISE_CURRENT_MODULE_LINKAGE STREQUAL "dynamic")
+      target_compile_definitions("${MOD_TWOW_BARBERSHOP_TARGET}" PRIVATE
+        MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER=1)
+    else()
+      # Scope the definition to this module's source files only; the shared
+      # `modules` static target also compiles every other enabled module.
+      GetPathToModuleSource("${TORTOISE_CURRENT_MODULE}" MOD_TWOW_BARBERSHOP_SOURCE_DIR)
+      CollectModuleSourceFiles("${MOD_TWOW_BARBERSHOP_SOURCE_DIR}" MOD_TWOW_BARBERSHOP_SOURCES)
+      if(MOD_TWOW_BARBERSHOP_SOURCES)
+        set_source_files_properties(${MOD_TWOW_BARBERSHOP_SOURCES} PROPERTIES
+          COMPILE_DEFINITIONS "MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER=1")
+      endif()
+    endif()
     message(STATUS "[mod-twow-barbershop] Core BarbershopMgr found; duplicate TW_BARBERSHOP hooks disabled.")
   endif()
 endif()

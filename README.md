@@ -23,8 +23,8 @@ A high-performance server-side module for Turtle WoW (1.18.1 / 1.12.1 vMaNGOS) t
   - Fully configurable cost percentages for hair style, hair color, and facial hair.
 - **Decoupled Architecture**:
   - Zero edits to core engine files.
-  - Bypasses core guild packet drops for guildless players by inspecting addon messages during packet receive hooks.
-  - Directly updates standard character appearance fields (`playerBytes` and `playerBytes2`) without custom tables.
+  - On cores with the native `BarbershopMgr`, delegates the protocol/session to the core and only extends validated extra chair entries through `AllGameObjectScript`.
+  - On standalone legacy cores without `BarbershopMgr`, provides its own addon hook and directly updates standard character appearance fields (`playerBytes` and `playerBytes2`) without custom tables.
 
 ---
 
@@ -67,13 +67,13 @@ Configuration options live in `mod-twow-barbershop.conf` under the `[Barbershop]
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `Barbershop.Enable` | boolean | `1` | Master toggle to enable or disable the barbershop system. |
-| `Barbershop.ChairEntries` | string | `"105180"` | Space or comma-separated list of GameObject template entries acting as barber chairs. |
-| `Barbershop.Cost.Base` | integer | `5` | Base multiplier in copper for level-squared cost calculations. |
-| `Barbershop.Cost.Style` | integer | `100` | Percentage of base cost applied when changing hair style. |
-| `Barbershop.Cost.Color` | integer | `50` | Percentage of base cost applied when changing hair color without changing style. |
-| `Barbershop.Cost.FacialHair` | integer | `75` | Percentage of base cost applied when changing facial hair or features. |
-| `Barbershop.MaxChairDistance` | float | `5.0` | Maximum distance in yards from the chair before an active session automatically closes. |
+| `Barbershop.Enable` | boolean | `1` | Master toggle for the module's extra chair-entry support. On cores with native `BarbershopMgr`, entry `105180` remains handled by the core. |
+| `Barbershop.ChairEntries` | string | `"105180"` | Space or comma-separated list of GameObject template entries acting as barber chairs. Entries are validated at startup against `gameobject_template` and must be `GAMEOBJECT_TYPE_CHAIR` (7); unknown/non-chair entries are ignored with a log warning. |
+| `Barbershop.Module.Cost.Base` | integer | `5` | Standalone/legacy fallback base multiplier in copper. Ignored when the core's `BarbershopMgr` is active; configure `Barbershop.Cost.Base` in `mangosd.conf` instead. |
+| `Barbershop.Module.Cost.Style` | integer | `100` | Standalone/legacy fallback style percentage. Core builds use `Barbershop.Cost.Style` in `mangosd.conf`. |
+| `Barbershop.Module.Cost.Color` | integer | `50` | Standalone/legacy fallback color percentage. Core builds use `Barbershop.Cost.Color` in `mangosd.conf`. |
+| `Barbershop.Module.Cost.FacialHair` | integer | `75` | Standalone/legacy fallback facial-hair percentage. Core builds use `Barbershop.Cost.FacialHair` in `mangosd.conf`. |
+| `Barbershop.MaxChairDistance` | float | `5.0` | Maximum distance in yards from the chair before an active module-managed session closes (standalone builds). Core `BarbershopMgr` uses its own fixed 5.0-yard distance. |
 
 ---
 
@@ -85,10 +85,12 @@ Configuration options live in `mod-twow-barbershop.conf` under the `[Barbershop]
 4. Use the arrow selectors to preview hair styles, hair colors, and facial features.
 5. Click **Accept** to finalize and purchase your new look, or click **Cancel** or stand up to revert to your original appearance.
 
-On cores with the built-in `BarbershopMgr`, the module defers the `TW_BARBERSHOP` protocol and entry-`105180` chairs to the core so only one handler answers; it only adds chair-script support for extra entries configured in `Barbershop.ChairEntries`.
+On cores with the built-in `BarbershopMgr`, the module defers the `TW_BARBERSHOP` protocol, pricing, session lifecycle and entry-`105180` chairs to the core so only one handler answers; it only adds in-memory `AllGameObjectScript` support for extra chair entries configured in `Barbershop.ChairEntries` (no `gameobject_template` `script_name` edit is required). A legacy `go_barber_chair` script binding remains supported for older databases.
 
 ## Database Setup (VMaNGOS)
 
-`Database.AutoUpdate.Enabled = 1` in `mangosd.conf` does **not** auto-import this module's SQL files. Manually import:
-- `data/sql/character/*.sql` into your `characters` database
-- `data/sql/world/*.sql` into your `mangos` (world) database
+The module's SQL files are intentionally no-ops/non-destructive on this core:
+- `data/sql/world/001_barbershop_chair.sql` does not overwrite the core's native entry `105180` script binding; extra `Barbershop.ChairEntries` are intercepted at runtime.
+- `data/sql/character/001_barbershop_character.sql` no longer drops a legacy `character_barbershop_look` table; any historical table is left intact for manual review.
+
+No manual SQL import is required. If you use the module SQL updater, the files are safe to run.

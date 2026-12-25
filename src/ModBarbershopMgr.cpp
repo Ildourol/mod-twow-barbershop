@@ -15,7 +15,6 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
-#include <sstream>
 
 ModBarbershopMgr& ModBarbershopMgr::Instance()
 {

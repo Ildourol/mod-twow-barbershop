@@ -1,7 +1,10 @@
 -- ============================================================================
 --  Character Barbershop Cleanup (tw_char)
+--
+--  Intentionally non-destructive:
+--  Native hair customization stores appearance in the core character fields
+--  (playerBytes, playerBytes2) and does not need a custom height table.
+--  A legacy `character_barbershop_look` table, if present on an upgraded
+--  realm, is left untouched so no historical data is silently destroyed.
+--  Operators may archive/drop it manually after reviewing their own data.
 -- ============================================================================
-
--- Native hair customization utilizes core character appearance fields (playerBytes, playerBytes2).
--- Clean up legacy custom height table if it was previously created.
-DROP TABLE IF EXISTS `character_barbershop_look`;

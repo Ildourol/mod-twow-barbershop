@@ -1,8 +1,14 @@
 -- ============================================================================
 --  Barbershop Chair Script Binding (tw_world)
+--
+--  Intentionally a no-op on this core:
+--  * Entry 105180 (Barbershop Chair, GAMEOBJECT_TYPE_CHAIR) is handled
+--    natively by the core's BarbershopMgr from GameObject::Use; overriding its
+--    script_name in gameobject_template would conflict with the core feature.
+--  * Extra entries configured through Barbershop.ChairEntries are intercepted
+--    in memory by the module's AllGameObjectScript, so no gameobject_template
+--    UPDATE is required to bind them.
+--  * Legacy installations that already have script_name = 'go_barber_chair'
+--    remain compatible because the module still registers that script and
+--    defers entry 105180 to the core.
 -- ============================================================================
-
--- Assign the go_barber_chair script to the standard Turtle WoW Barbershop Chair
-UPDATE `gameobject_template`
-SET `script_name` = 'go_barber_chair'
-WHERE `entry` = 105180;

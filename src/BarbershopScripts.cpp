@@ -17,12 +17,9 @@
 #include <cstring>
 #include <string>
 
-class BarberChairScript : public GameObjectScript
+namespace
 {
-public:
-    BarberChairScript() : GameObjectScript("go_barber_chair") {}
-
-    bool OnGossipHello(Player* player, GameObject* chair) override
+    bool HandleChairUse(Player* player, GameObject* chair)
     {
         if (!player || !chair)
             return false;
@@ -65,6 +62,31 @@ public:
         sModBarbershopMgr.Open(player, chair);
 #endif
         return true;
+    }
+}
+
+class BarberChairScript : public GameObjectScript
+{
+public:
+    BarberChairScript() : GameObjectScript("go_barber_chair") {}
+
+    bool OnGossipHello(Player* player, GameObject* chair) override
+    {
+        return HandleChairUse(player, chair);
+    }
+};
+
+class BarberAllGameObjectScript : public AllGameObjectScript
+{
+public:
+    BarberAllGameObjectScript() : AllGameObjectScript("BarberAllGameObjectScript") {}
+
+    bool CanGameObjectGossipHello(Player* player, GameObject* go) override
+    {
+        if (!player || !go || go->GetGoType() != GAMEOBJECT_TYPE_CHAIR)
+            return false;
+
+        return HandleChairUse(player, go);
     }
 };
 
@@ -170,7 +192,11 @@ public:
 
 void AddBarbershopScripts()
 {
+    // Legacy/manual script_name bindings ("go_barber_chair") are still
+    // supported, while AllGameObjectScript intercepts every configured chair
+    // entry without requiring a gameobject_template DB edit.
     new BarberChairScript();
+    new BarberAllGameObjectScript();
 #ifndef MOD_TWOW_BARBERSHOP_HAS_CORE_MANAGER
     // When the core owns the barbershop protocol, it already answers
     // TW_BARBERSHOP and runs the session lifecycle; do not register a second
