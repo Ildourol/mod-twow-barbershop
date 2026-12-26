@@ -94,3 +94,7 @@ The module's SQL files are intentionally no-ops/non-destructive on this core:
 - `data/sql/character/001_barbershop_character.sql` no longer drops a legacy `character_barbershop_look` table; any historical table is left intact for manual review.
 
 No manual SQL import is required. If you use the module SQL updater, the files are safe to run.
+
+## License
+
+This module is licensed under the **GNU General Public License v2 or later (`GPL-2.0-or-later`)**, matching `Ildourol/core`. See [LICENSE](LICENSE) for the full text.
